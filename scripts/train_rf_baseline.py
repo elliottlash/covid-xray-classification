@@ -1,0 +1,23 @@
+from pathlib import Path
+import sys
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
+
+from src.models import train_evaluate_random_forest
+
+if __name__ == "__main__":
+    metrics_file = ROOT / "data" / "image_metrics.csv"
+
+    if not metrics_file.exists():
+        print(f"Metrics file not found at {metrics_file}. Please run extract_metrics.py first.")
+        sys.exit(1)
+
+    df = pd.read_csv(metrics_file)
+    results = train_evaluate_random_forest(df)
+
+    print(f"Features used: {results['features_used']}")
+    print(f"Accuracy: {results['accuracy']:.2%}\n")
+    print(results["classification_report"])
