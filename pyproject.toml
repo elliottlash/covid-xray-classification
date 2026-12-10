@@ -13,6 +13,9 @@ dependencies = [
     "opencv-python-headless>=5.0.0.93",
     "pandas>=2.3.3",
     "seaborn>=0.13.2",
+    "scipy", 
+    "scikit-posthocs", 
+    "scikit-learn"
 ]
 
 [project.scripts]
