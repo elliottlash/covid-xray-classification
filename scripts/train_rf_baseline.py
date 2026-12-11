@@ -16,7 +16,7 @@ MASKED_FEATURES = [
 ]
 
 if __name__ == "__main__":
-    metrics_file = get_metrics_csv_path
+    metrics_file = get_metrics_csv_path()
 
     if not metrics_file.exists():
         print(f"Metrics file not found at {metrics_file}. Please run extract_metrics.py first.")
