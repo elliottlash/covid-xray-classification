@@ -1,13 +1,37 @@
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 CLASS_NAMES = ["COVID", "Lung_Opacity", "Normal", "Viral Pneumonia"]
+
+def get_data_dir():
+    folder = REPO_ROOT / "data"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+def get_metrics_csv_path():
+    return get_data_dir() / "image_metrics.csv"
 
 def get_dataset_root():
     """Return the root directory containing class folders and .metadata.xlsx files."""
-    root = Path(__file__).resolve().parents[1]
-    data_dir = root / "data"
+    data_dir = get_data_dir()
     dataset_dir = data_dir / "COVID-19_Radiography_Dataset"
     return dataset_dir if dataset_dir.exists() else data_dir
+
+def get_results_dir():
+    results_dir = REPO_ROOT / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    return results_dir
+    
+def get_figures_dir():
+    figures_dir = REPO_ROOT / "reports" / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    return figures_dir
+
+def get_tables_dir():
+    tables_dir = REPO_ROOT / "reports" / "tables"
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    return tables_dir
     
 def get_dataset_paths():
     """Return class names, image filepaths, and mask filepaths."""
