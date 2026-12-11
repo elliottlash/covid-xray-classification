@@ -1,33 +1,38 @@
 from pathlib import Path
 
+CLASS_NAMES = ["COVID", "Lung_Opacity", "Normal", "Viral Pneumonia"]
 
+def get_dataset_root():
+    """Return the root directory containing class folders and .metadata.xlsx files."""
+    root = Path(__file__).resolve().parents[1]
+    data_dir = root / "data"
+    dataset_dir = data_dir / "COVID-19_Radiography_Dataset"
+    return dataset_dir if dataset_dir.exists() else data_dir
+    
 def get_dataset_paths():
-    '''
-    This function outputs the names of the four classes of images in the dataset.
-    It also outputs the paths to the image files (filepaths) and the paths to the masks (maskpaths) for each image.
-    The path outputs are nested lists, i.e. filepaths is a list of four lists: one for each class of images.
-    '''
-    ROOT = Path(__file__).resolve().parents[1]
-    DATA_DIR = ROOT / "data"
-
-    dataset_dir = DATA_DIR / "COVID-19_Radiography_Dataset"
-    if not dataset_dir.exists():
-        dataset_dir = DATA_DIR
-
-    class_names = ["COVID", "Lung_Opacity", "Normal", "Viral Pneumonia"]
+"""Return class names, image filepaths, and mask filepaths."""
+    dataset_dir = get_dataset_root()
     filepaths = []
     maskpaths = []
 
-    for class_name in class_names:
+    for class_name in CLASS_NAMES:
         imgs = sorted((dataset_dir / class_name / "images").glob("*.png"))
         masks = [dataset_dir / class_name / "masks" / img.name for img in imgs]
 
         filepaths.append([str(path) for path in imgs])
         maskpaths.append([str(path) for path in masks])
 
-    return class_names, filepaths, maskpaths
+    return CLASS_NAMES, filepaths, maskpaths
 
-#The output_paths.py can be run standalone to verify count of images and masks.
+def get_metadata_paths():
+    """Return a dict mapping each class name to its .metadata.xlsx Path."""
+    dataset_dir = get_dataset_root()
+    return {
+        class_name: dataset_dir / f"{class_name}.metadata.xlsx"
+        for class_name in CLASS_NAMES
+    }
+    
+#This file can be run standalone to verify count of images and masks.
 if __name__ == "__main__":
     classes, image_files, masks = get_dataset_paths()
     for class_name, image, mask in zip(classes, image_files, masks):
