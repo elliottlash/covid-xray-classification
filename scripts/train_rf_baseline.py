@@ -8,6 +8,12 @@ if str(ROOT) not in sys.path:
 
 from src.models import train_evaluate_random_forest
 
+MASKED_FEATURES = [
+    "avg_contrast",
+    "avg_brightness",
+    "laplacian_variance",
+]
+
 if __name__ == "__main__":
     metrics_file = ROOT / "data" / "image_metrics.csv"
 
@@ -16,7 +22,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     df = pd.read_csv(metrics_file)
-    results = train_evaluate_random_forest(df)
+    results = train_evaluate_random_forest(df, features=MASKED_FEATURES)
 
     print(f"Features used: {results['features_used']}")
     print(f"Accuracy: {results['accuracy']:.2%}\n")
