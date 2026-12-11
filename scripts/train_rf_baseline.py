@@ -33,5 +33,5 @@ if __name__ == "__main__":
     f"{results['classification_report']}"
     )
 
-    res_dir / "rf_baseline_report.txt).write_text(report_text)
+    (res_dir / "rf_baseline_report.txt").write_text(report_text)
     print(report_text)
