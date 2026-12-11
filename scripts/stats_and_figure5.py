@@ -9,6 +9,12 @@ if str(ROOT) not in sys.path:
 from covidxray.plotting import plot_intrapulmonary_boxplots
 from src.stats import compute_class_means, run_kruskal_wallis, run_posthoc_dunn
 
+MASKED_METRICS = [
+    "avg_contrast",
+    "avg_brightness",
+    "laplacian_variance",
+]
+
 if __name__ == "__main__":
     metrics_file = ROOT / "data" / "image_metrics.csv"
 
@@ -19,15 +25,15 @@ if __name__ == "__main__":
     df = pd.read_csv(metrics_file)
 
     print("=== Table 1: Mean Intra-Pulmonary Feature Values per Class ===")
-    means_df = compute_class_means(df)
+    means_df = compute_class_means(df, metrics=MASKED_METRICS)
     print(means_df.round(2), "\n")
 
     print("=== Kruskal-Wallis Omnibus Tests ===")
-    kw_df = run_kruskal_wallis(df)
+    kw_df = run_kruskal_wallis(df, metrics=MASKED_METRICS)
     print(kw_df.to_string(index=False), "\n")
 
     print("=== Post-Hoc Dunn's Tests (Bonferroni-Adjusted p-Values) ===")
-    dunn_results = run_posthoc_dunn(df)
+    dunn_results = run_posthoc_dunn(df, metrics=MASKED_METRICS)
     for metric, p_matrix in dunn_results.items():
         print(f"--- {metric} ---")
         print(p_matrix, "\n")
