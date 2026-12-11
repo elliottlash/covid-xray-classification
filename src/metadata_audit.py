@@ -31,7 +31,7 @@ def load_all_metadata(xlsx_map=None):
     out["source"] = "Unknown"
     for token, name in URL_SOURCE_MAP.items():
         out.loc[out["URL"].astype(str).str.contains(token, na=False), "source"] = name
-    assert (out["source"] != "Unknown").all() "Unmapped URL source found in metadata."
+    assert (out["source"] != "Unknown").all(), "Unmapped URL source found in metadata."
     return out
 
 def sample_per_class(df, n_per_class=500, seed=42):

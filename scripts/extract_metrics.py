@@ -17,8 +17,8 @@ if __name__ == "__main__":
 
     # Attach clinical data source (PadChest, RSNA, Pneumonia-DB, etc.)
     meta_df = load_all_metadata()
-    df["merge_key"] = df["image_name"].str.lower()
-    df = df.merge(meta_df[["merge_key", "source"]], on="merge_key", how="left").drop(columns=["merge_key"])
+    df["key"] = df["image_name"].str.lower()
+    df = df.merge(meta_df[["key", "source"]], on="key", how="left").drop(columns=["key"])
 
     # Reorder columns cleanly
     cols = [

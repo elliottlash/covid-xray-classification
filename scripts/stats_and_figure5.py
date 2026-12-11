@@ -38,5 +38,5 @@ if __name__ == "__main__":
         print(f"--- {metric} ---")
         print(p_matrix, "\n")
 
-    fig_path = ROOT / "results" / "figure5_intrapulmonary_boxplots.png"
+    fig_path = ROOT / "reports" / "figures" / "fig5_intrapulmonary_boxplots.png"
     plot_intrapulmonary_boxplots(df, save_path=fig_path)

@@ -23,8 +23,10 @@ from src.covidxray.plotting import plot_source_distribution, plot_boxplots_class
 def main():
     res_dir = ROOT / "results"
     fig_dir = ROOT / "reports" / "figures"
+    tables_dir = ROOT / "reports" / "tables"
     res_dir.mkdir(parents=True, exist_ok=True)
     fig_dir.mkdir(parents=True, exist_ok=True)
+    tables_dir.mkdir(parents=True, exist_ok=True)
 
     meta = load_all_metadata()
     pd.crosstab(meta["source"], meta["class"]).to_csv(res_dir / "source_by_class_counts.csv")
@@ -32,6 +34,13 @@ def main():
 
     df = pd.read_csv(ROOT / "data" / "image_metrics.csv")
     sub = sample_per_class(df, n_per_class=500, seed=42)
+
+    table1_df = (sub.groupby("class")[["whole_brightness", "whole_contrast"]].mean().round(1).rename(
+        columns={"whole_brightness": "Mean Brightness (0-255)", "whole_contrast": "Mean Contrast (Pixel SD)"}))
+
+    table1_df.to_csv(tables_dir / "table1_unmasked_summary.csv")
+    print(f"Saved Table 1 to {tables_dir / 'table1_unmasked_summary.csv'}")
+
     run_kruskal_wallis(sub, metrics=["whole_brightness", "whole_contrast"]).to_csv(
         res_dir / "unmasked_kruskal_wallis.csv", index=False
     )

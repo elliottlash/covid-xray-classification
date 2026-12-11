@@ -10,7 +10,7 @@ def get_dataset_root():
     return dataset_dir if dataset_dir.exists() else data_dir
     
 def get_dataset_paths():
-"""Return class names, image filepaths, and mask filepaths."""
+    """Return class names, image filepaths, and mask filepaths."""
     dataset_dir = get_dataset_root()
     filepaths = []
     maskpaths = []
