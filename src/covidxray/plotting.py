@@ -1,3 +1,4 @@
+import pandas as pd
 import matplotlib.pyplot as plt
 import cv2
 import seaborn as sns
@@ -141,3 +142,22 @@ def plot_intrapulmonary_boxplots(data, class_col="class", save_path=None):
         print(f"Image saved to {save_path}")
 
     return fig, axes
+    
+def plot_source_distribution(meta_df, save_path=None):
+    """Plot stacked bar chart of image counts per data source and class."""
+    tab = pd.crosstab(meta_df["source"], meta_df["class"])
+    fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
+    tab.plot(kind="bar", stacked=True, ax=ax)
+    ax.set_title("Image Counts by Data Source and Diagnostic Class", fontweight="bold", fontsize=15)
+    ax.set_xlabel("Data Source", fontweight="bold", fontsize=12)
+    ax.set_ylabel("Number of Images", fontweight="bold", fontsize=12)
+    ax.tick_params(axis="x", rotation=25)
+    ax.legend(title="Class")
+
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
+
+    return fig, ax
+
