@@ -7,6 +7,7 @@ if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
 
 from src.models import train_evaluate_random_forest
+from src.paths import get_metrics_csv_path
 
 MASKED_FEATURES = [
     "avg_contrast",
@@ -15,7 +16,7 @@ MASKED_FEATURES = [
 ]
 
 if __name__ == "__main__":
-    metrics_file = ROOT / "data" / "image_metrics.csv"
+    metrics_file = get_metrics_csv_path
 
     if not metrics_file.exists():
         print(f"Metrics file not found at {metrics_file}. Please run extract_metrics.py first.")
