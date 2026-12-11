@@ -16,23 +16,21 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
 
+from src.paths import get_results_dir, get_figures_dir, get_tables_dir, get_metrics_csv_path
 from src.metadata_audit import load_all_metadata, sample_per_class
 from src.stats import run_kruskal_wallis, run_mann_whitney_two_group
 from src.covidxray.plotting import plot_source_distribution, plot_boxplots_classes
 
 def main():
-    res_dir = ROOT / "results"
-    fig_dir = ROOT / "reports" / "figures"
-    tables_dir = ROOT / "reports" / "tables"
-    res_dir.mkdir(parents=True, exist_ok=True)
-    fig_dir.mkdir(parents=True, exist_ok=True)
-    tables_dir.mkdir(parents=True, exist_ok=True)
+    res_dir = get_results_dir()
+    fig_dir = get_figures_dir()
+    tables_dir = get_tables_dir()
 
     meta = load_all_metadata()
     pd.crosstab(meta["source"], meta["class"]).to_csv(res_dir / "source_by_class_counts.csv")
     plot_source_distribution(meta, save_path=fig_dir / "fig1_source_distribution.png")
 
-    df = pd.read_csv(ROOT / "data" / "image_metrics.csv")
+    df = pd.read_csv(get_metrics_csv_path())
     sub = sample_per_class(df, n_per_class=500, seed=42)
 
     table1_df = (sub.groupby("class")[["whole_brightness", "whole_contrast"]].mean().round(1).rename(
