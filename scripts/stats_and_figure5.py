@@ -8,7 +8,7 @@ if str(ROOT) not in sys.path:
 
 from covidxray.plotting import plot_intrapulmonary_boxplots
 from src.stats import compute_class_means, run_kruskal_wallis, run_posthoc_dunn
-
+from src.paths import get_metrics_csv_path, get_figures_dir, get_tables_dir
 MASKED_METRICS = [
     "avg_contrast",
     "avg_brightness",
@@ -16,7 +16,7 @@ MASKED_METRICS = [
 ]
 
 if __name__ == "__main__":
-    metrics_file = ROOT / "data" / "image_metrics.csv"
+    metrics_file = get_metrics_csv_path()
 
     if not metrics_file.exists():
         print(f"Metrics file not found at {metrics_file}. Please run extract_metrics.py first.")
@@ -28,6 +28,22 @@ if __name__ == "__main__":
     means_df = compute_class_means(df, metrics=MASKED_METRICS)
     print(means_df.round(2), "\n")
 
+    tables_dir = get_tables_dir()
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    
+    table2_df = (means_df[["avg_contrast", "avg_brightness", "laplacian_variance"]].round(2)
+                 .rename(
+                     columns={
+                         "avg_contrast": "Local Contrast (Mean)",
+                         "avg_brightness": "Local Brightness (Mean)",
+                         "laplacian_variance": "Laplacian Variance (Mean)"
+                     }
+                 )
+                )
+    
+    table2_df.to_csv(tables_dir / "table2_intrapulmonary_means.csv")
+    print(f"Saved Table 2 to {tables_dir / 'table2_intrapulmonary_means.csv'}")
+
     print("=== Kruskal-Wallis Omnibus Tests ===")
     kw_df = run_kruskal_wallis(df, metrics=MASKED_METRICS)
     print(kw_df.to_string(index=False), "\n")
@@ -38,5 +54,5 @@ if __name__ == "__main__":
         print(f"--- {metric} ---")
         print(p_matrix, "\n")
 
-    fig_path = ROOT / "reports" / "figures" / "fig5_intrapulmonary_boxplots.png"
+    fig_path = get_figures_dir() / "fig5_intrapulmonary_boxplots.png"
     plot_intrapulmonary_boxplots(df, save_path=fig_path)
