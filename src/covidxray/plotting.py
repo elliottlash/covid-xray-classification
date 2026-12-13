@@ -96,3 +96,48 @@ def plot_boxplots_classes(data, column, class_col, title=None, xlabel=None, ylab
     ax.set_title(title, fontweight='bold', fontsize=17)
     fig.savefig(save_path)
     return fig, ax
+
+INTRAPULMONARY_PLOT_CONFIG = {
+    "avg_contrast": {
+        "title": "Average Local Contrast per Class",
+        "ylabel": "Contrast",
+    },
+    "avg_brightness": {
+        "title": "Average Brightness per Class",
+        "ylabel": "Brightness",
+    },
+    "laplacian_variance": {
+        "title": "Laplacian Variance per Class",
+        "ylabel": "Laplacian Variance",
+    },
+}
+
+def plot_intrapulmonary_boxplots(data, class_col="class", save_path=None):
+    """
+    Plots a 3-panel boxplot for intra-pulmonary metrics across diagnostic classes.
+
+    Parameters:
+        data (pandas.DataFrame): DataFrame containing extracted metrics and class labels.
+        class_col (str): Name of the column containing class labels.
+        save_path (str or Path, optional): Path to save the plotted figure.
+
+    Returns:
+        fig, axes: The matplotlib figure and axes array.
+    """
+    metrics = list(INTRAPULMONARY_PLOT_CONFIG.keys())
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5), layout="constrained")
+
+    for ax, metric in zip(axes, metrics):
+        cfg = INTRAPULMONARY_PLOT_CONFIG[metric]
+        sns.boxplot(x=class_col, y=metric, data=data, showfliers=False, ax=ax)
+        ax.set_xlabel("")
+        ax.set_ylabel(cfg["ylabel"], fontweight="bold", fontsize=14)
+        ax.set_title(cfg["title"], fontweight="bold", fontsize=17)
+        ax.tick_params(axis="x", rotation=15)
+
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
+
+    return fig, axes

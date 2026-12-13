@@ -1,0 +1,36 @@
+from pathlib import Path
+import sys
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
+
+from covidxray.plotting import plot_intrapulmonary_boxplots
+from src.stats import compute_class_means, run_kruskal_wallis, run_posthoc_dunn
+
+if __name__ == "__main__":
+    metrics_file = ROOT / "data" / "image_metrics.csv"
+
+    if not metrics_file.exists():
+        print(f"Metrics file not found at {metrics_file}. Please run extract_metrics.py first.")
+        sys.exit(1)
+
+    df = pd.read_csv(metrics_file)
+
+    print("=== Table 1: Mean Intra-Pulmonary Feature Values per Class ===")
+    means_df = compute_class_means(df)
+    print(means_df.round(2), "\n")
+
+    print("=== Kruskal-Wallis Omnibus Tests ===")
+    kw_df = run_kruskal_wallis(df)
+    print(kw_df.to_string(index=False), "\n")
+
+    print("=== Post-Hoc Dunn's Tests (Bonferroni-Adjusted p-Values) ===")
+    dunn_results = run_posthoc_dunn(df)
+    for metric, p_matrix in dunn_results.items():
+        print(f"--- {metric} ---")
+        print(p_matrix, "\n")
+
+    fig_path = ROOT / "results" / "figure5_intrapulmonary_boxplots.png"
+    plot_intrapulmonary_boxplots(df, save_path=fig_path)
