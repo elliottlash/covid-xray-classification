@@ -14,6 +14,7 @@ dependencies = [
     "pandas>=2.3.3",
     "seaborn>=0.13.2",
     "scipy",
+    "scikit-learn",
     "scikit-posthocs",
     "scikit-learn",
     "openpyxl>=3.1.5",
