@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import scikit_posthocs as sp
 from scipy import stats
 
@@ -47,3 +48,27 @@ def run_posthoc_dunn(df, metrics=None, p_adjust="bonferroni"):
         col: sp.posthoc_dunn(df, val_col=col, group_col="class", p_adjust=p_adjust)
         for col in cols
     }
+
+def run_mann_whitney_two_group(df, group_col, group_a, group_b, metrics=None):
+    """Run two-sided Mann-Whitney U tests comparing two subgroups across metrics."""
+    cols = get_feature_cols(df, metrics)
+    rows = []
+    for col in cols:
+        a_vals = df.loc[df[group_col] == group_a, col].dropna().values
+        b_vals = df.loc[df[group_col] == group_b, col].dropna().values
+        u_stat, p_val = stats.mannwhitneyu(a_vals, b_vals, alternative="two-sided")
+        rows.append(
+            {
+                "metric": col,
+                "group_a": group_a,
+                "n_a": len(a_vals),
+                "median_a": float(np.median(a_vals)),
+                "group_b": group_b,
+                "n_b": len(b_vals),
+                "median_b": float(np.median(b_vals)),
+                "U_statistic": float(u_stat),
+                "p_value": float(p_val),
+                "significant_alpha_0.05": p_val < 0.05,
+            }
+        )
+    return pd.DataFrame(rows)

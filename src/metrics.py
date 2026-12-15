@@ -22,9 +22,7 @@ def laplacian_variance(gray_image, lung_mask):
     return np.var(lap_map[lung_mask])
 
 def metrics_per_class(image_paths, mask_paths):
-    class_avg_contrast = []
-    class_avg_brightness = []
-    class_laplacian_variance = []
+    class_rows = []
     erode_kernel = np.ones((5,5), np.uint8)
 
     for image_path, mask_path in zip(image_paths, mask_paths):
@@ -40,41 +38,29 @@ def metrics_per_class(image_paths, mask_paths):
 
         avg_contr, avg_bright = average_local_metrics(gray_image, lung_mask)
         lapl_var = laplacian_variance(gray_image, lung_mask)
+        
+        class_rows.append(
+            {
+                "image_name": Path(image_path).name,
+                "whole_brightness": float(gray_image.mean()),
+                "whole_contrast": float(gray_image.std()),
+                "avg_contrast": float(avg_contr),
+                "avg_brightness": float(avg_bright),
+                "laplacian_variance": float(lapl_var),
+            }
+        )
 
-        class_avg_contrast.append((image_path, avg_contr))
-        class_avg_brightness.append((image_path, avg_bright))
-        class_laplacian_variance.append((image_path, lapl_var))
+    return class_rows
 
-    return class_avg_contrast, class_avg_brightness, class_laplacian_variance
+def extract_all_metrics(class_names, filepaths, maskpaths):
+    all_rows = []
+    for cls, fp, mp in zip(class_names, filepaths, maskpaths):
+        for row in metrics_per_class(fp, mp):
+            row["class"] = cls
+            all_rows.append(row)
 
-def extract_all_metrics(filepaths, maskpaths):
-    avg_contr_list = []
-    avg_bright_list = []
-    lapl_var_list = []
-
-    #Loop through each class and get the metrics for the class
-
-    for fp, mp in zip(filepaths, maskpaths):
-        class_avg_contr, class_avg_bright, class_lapl_var = metrics_per_class(fp, mp)
-        avg_contr_list.append(class_avg_contr)
-        avg_bright_list.append(class_avg_bright)
-        lapl_var_list.append(class_lapl_var)
-
-    return avg_contr_list, avg_bright_list, lapl_var_list
-
-def metrics_to_dataframe(class_names, avg_contr_list, avg_bright_list, lapl_var_list):
-    rows = []
-
-    #Loop over each class
-    for cls, contr, bright, lapl in zip(class_names, avg_contr_list, avg_bright_list, lapl_var_list):
-        #Loop over each image in the class
-        for (path, contr_val), (_, bright_val), (_, lapl_val) in zip(contr, bright, lapl):
-            #Add the image to a row of a dataframe
-            rows.append({
-                "image_name": Path(path).name,
-                "class": cls,
-                "avg_contrast": float(contr_val),
-                "avg_brightness": float(bright_val),
-                "laplacian_variance": float(lapl_val)})
-    return pd.DataFrame(rows)
-
+    cols = ["image_name", "class", 
+            "whole_brightness", "whole_contrast",
+            "avg_contrast", "avg_brightness", "laplacian_variance"
+           ]
+    return pd.DataFrame(all_rows)[cols]
