@@ -121,11 +121,11 @@ def metrics_per_class(image_paths, mask_paths):
 
         avg_contr, avg_bright = average_local_metrics(gray_image, lung_mask)
         lapl_var = laplacian_variance(gray_image, lung_mask)
-        lung_asym = compute_lung_asymmetry(gray_image, lung_mask), 
-        zonal_metrics = compute_zonal_metrics(gray_image, lung_mask), 
+        lung_asym = compute_lung_asymmetry(gray_image, lung_mask)
+        zonal_metrics = compute_zonal_metrics(gray_image, lung_mask)
         shannon_entropy = compute_shannon_entropy(gray_image, lung_mask)
         glcm_homogeneity = compute_glcm_homogeneity(gray_image, lung_mask)
-        
+
         class_rows.append(
             {
                 "image_name": Path(image_path).name,
@@ -136,7 +136,7 @@ def metrics_per_class(image_paths, mask_paths):
                 "laplacian_variance": float(lapl_var),
                 "lung_area_asymmetry": lung_asym["lung_area_asymmetry"],
                 "lung_brightness_asymmetry": lung_asym["lung_brightness_asymmetry"],
-                "lower_zone_area_prop": zonal_metrisc["lower_zone_area_prop"],
+                "lower_zone_area_prop": zonal_metrics["lower_zone_area_prop"],
                 "upper_to_lower_brightness_ratio": zonal_metrics["upper_to_lower_brightness_ratio"],
                 "shannon_entropy": shannon_entropy,
                 "glcm_homogeneity": glcm_homogeneity
@@ -152,12 +152,12 @@ def extract_all_metrics(class_names, filepaths, maskpaths):
             row["class"] = cls
             all_rows.append(row)
 
-    cols = ["image_name", "class", 
+    cols = ["image_name", "class",
             "whole_brightness", "whole_contrast",
-            "avg_contrast", "avg_brightness", "laplacian_variance", 
+            "avg_contrast", "avg_brightness", "laplacian_variance",
             "lung_area_asymmetry", "lung_brightness_asymmetry",
-            "lower_zone_area_prop", "upper_to_lower_brightness_ratio"
+            "lower_zone_area_prop", "upper_to_lower_brightness_ratio",
             "shannon_entropy", "glcm_homogeneity"
            ]
-    
+
     return pd.DataFrame(all_rows)[cols]
