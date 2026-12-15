@@ -30,6 +30,12 @@ if __name__ == "__main__":
         "avg_contrast",
         "avg_brightness",
         "laplacian_variance",
+        "lung_area_asymmetry",
+        "lung_brightness_asymmetry",
+        "lower_zone_area_prop",
+        "upper_to_lower_brightness_ratio",
+        "shannon_entropy", 
+        "glcm_homogeneity"
     ]
     df = df[cols]
 
