@@ -17,6 +17,7 @@ dependencies = [
     "scikit-posthocs",
     "scikit-learn",
     "openpyxl>=3.1.5",
+    "scikit-image>=0.24.0",
 ]
 
 [project.scripts]
