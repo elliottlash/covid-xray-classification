@@ -3,9 +3,16 @@ __pycache__/
 *.py[oc]
 build/
 dist/
-data/
 wheels/
 *.egg-info
 
 # Virtual environments
-.venv
+.venv/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Local dataset & generated pipeline outputs
+data/
+results/
+reports/
