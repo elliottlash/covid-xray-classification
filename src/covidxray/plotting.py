@@ -1,7 +1,8 @@
 import pandas as pd
 import matplotlib.pyplot as plt
-import cv2
+import numpy as np
 import seaborn as sns
+import cv2
 
 def plot_image(img, save_path=None, title=None):
     """
@@ -71,6 +72,11 @@ def plot_histogram_classes(data, column, class_col, title=None, xlabel=None, sav
         ax.grid(True, linestyle='--', alpha=0.7)
     fig.savefig(save_path)
 
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
+
     return fig, ax
 
 
@@ -96,6 +102,12 @@ def plot_boxplots_classes(data, column, class_col, title=None, xlabel=None, ylab
     ax.set_ylabel(ylabel, fontweight='bold', fontsize=14)
     ax.set_title(title, fontweight='bold', fontsize=17)
     fig.savefig(save_path)
+
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
+
     return fig, ax
 
 INTRAPULMONARY_PLOT_CONFIG = {
@@ -163,12 +175,13 @@ def plot_source_distribution(meta_df, save_path=None):
 
 def plot_class_sample_grid(dataset_root, sample_index=0, save_path=None):
     """
-    Plot a 2xN grid of sample chest X-rays (top row) and paired lung masks (bottom row)
-    discovered directly from subdirectories in dataset_root.
+    Plot a 3xN grid of sample chest X-rays (row 1), paired lung masks (row 2),
+    and mask overlays (row 3) discovered from subdirectories in dataset_root.
     """
-    class_dirs = [d for d in dataset_root.iterdir() if d.is_dir()]
+    class_dirs = [d for d in dataset_root.iterdir() if d.is_dir() and not d.name.startswith(".")]
 
-    fig, axes = plt.subplots(2, len(class_dirs), figsize=(4 * len(class_dirs), 8), layout="constrained")
+
+    fig, axes = plt.subplots(3, len(class_dirs), figsize=(2.6 * len(class_dirs), 7.8), layout="constrained")
 
     for col_idx, cls_dir in enumerate(class_dirs):
         img_files = sorted((cls_dir / "images").glob("*.png"))
@@ -181,24 +194,32 @@ def plot_class_sample_grid(dataset_root, sample_index=0, save_path=None):
         img = read_image(str(img_path))
         mask = read_image(str(mask_path))
 
+        if mask.shape != img.shape:
+            mask = cv2.resize(mask, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
+
         ax_img = axes[0, col_idx]
         ax_img.imshow(img, cmap="gray")
         ax_img.set_title(
             f"{cls_dir.name.replace('_', ' ')}\n({img_path.stem})",
             fontweight="bold",
-            fontsize=13,
+            fontsize=11,
         )
-        ax_img.set_xticks([])
-        ax_img.set_yticks([])
 
         ax_mask = axes[1, col_idx]
         ax_mask.imshow(mask, cmap="gray")
-        ax_mask.set_xticks([])
-        ax_mask.set_yticks([])
+
+        ax_ovl = axes[2, col_idx]
+        ax_ovl.imshow(img, cmap="gray")
+        ax_ovl.imshow(np.ma.masked_where(mask == 0, mask), cmap="cool", alpha=0.35)
+
+        for ax in (ax_img, ax_mask, ax_ovl):
+            ax.set_xticks([])
+            ax.set_yticks([])
 
         if col_idx == 0:
-            ax_img.set_ylabel("Whole X-Ray", fontweight="bold", fontsize=13)
-            ax_mask.set_ylabel("Lung Mask", fontweight="bold", fontsize=13)
+            ax_img.set_ylabel("Whole X-Ray", fontweight="bold", fontsize=11)
+            ax_mask.set_ylabel("Lung Mask", fontweight="bold", fontsize=11)
+            ax_ovl.set_ylabel("Mask Overlay", fontweight="bold", fontsize=11)
 
     if save_path:
         save_path.parent.mkdir(parents=True, exist_ok=True)
