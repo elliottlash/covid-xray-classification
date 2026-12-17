@@ -166,7 +166,6 @@ def plot_class_sample_grid(dataset_root, sample_index=0, save_path=None):
     Plot a 2xN grid of sample chest X-rays (top row) and paired lung masks (bottom row)
     discovered directly from subdirectories in dataset_root.
     """
-    dataset_root = Path(dataset_root)
     class_dirs = [d for d in dataset_root.iterdir() if d.is_dir()]
 
     fig, axes = plt.subplots(2, len(class_dirs), figsize=(4 * len(class_dirs), 8), layout="constrained")
@@ -202,7 +201,6 @@ def plot_class_sample_grid(dataset_root, sample_index=0, save_path=None):
             ax_mask.set_ylabel("Lung Mask", fontweight="bold", fontsize=13)
 
     if save_path:
-        save_path = Path(save_path)
         save_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
         print(f"Image saved to {save_path}")
