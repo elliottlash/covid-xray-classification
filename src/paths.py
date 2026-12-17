@@ -55,6 +55,12 @@ def get_metadata_paths():
         class_name: dataset_dir / f"{class_name}.metadata.xlsx"
         for class_name in CLASS_NAMES
     }
+
+def get_splits_csv_path():
+    return get_data_dir() / "splits.csv"
+
+def get_near_dup_review_csv_path():
+    return get_data_dir() / "highres_pair_review.csv"
     
 #This file can be run standalone to verify count of images and masks.
 if __name__ == "__main__":
