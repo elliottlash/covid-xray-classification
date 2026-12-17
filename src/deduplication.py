@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import pandas as pd
 from pathlib import Path
-from PIL import ImageF
+from PIL import Image
 from sklearn.model_selection import train_test_split
 
 from src.paths import (
