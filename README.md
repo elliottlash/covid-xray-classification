@@ -24,18 +24,22 @@ Raw image files are excluded from Git. Run `scripts/download_data.py` (see Quick
 ## 2. Repository Structure
 
 ```text
-├── src/                        # Reusable core library modules
-│   ├── paths.py                # Centralized path helpers & class constants
-│   ├── metadata_audit.py       # Source mapping & metadata integrity checks
-│   ├── metrics.py              # Whole-image & 5×5 eroded intra-pulmonary feature extraction
-│   ├── stats.py                # Non-parametric hypothesis tests (Kruskal-Wallis, Dunn, MWU)
-│   └── models.py               # Classical ML training & evaluation helpers
-├── scripts/                    # CLI entry points for pipeline execution
-│   ├── download_data.py        # Downloads the Kaggle dataset locally
-│   ├── extract_metrics.py      # Computes image metrics -> data/image_metrics.csv
-│   ├── run_metadata_audit.py   # Runs source-confounding audits & generates Figures 1–4
-│   ├── stats_and_figure5.py    # Runs intra-pulmonary stats, Table 2 & Figure 5
-│   └── train_rf_baseline.py    # Trains & evaluates the Random Forest baseline
+├── src/                               # Reusable core library modules
+│   ├── paths.py                       # Centralized path helpers & class constants
+│   ├── metadata_audit.py              # Source mapping & metadata integrity checks
+│   ├── metrics.py                     # Whole-image & 5×5 eroded intra-pulmonary feature extraction
+│   ├── stats.py                       # Non-parametric hypothesis tests (Kruskal-Wallis, Dunn, MWU)
+|   ├── deduplication.py               # Exact-pixel SHA-256 hashing, near-duplicate quarantine, and V3 split alignment 
+│   └── models.py                      # Classical ML training & evaluation helpers
+├── scripts/                           # CLI entry points for pipeline execution
+|   ├── archive/                       # Retired initial plotting and metrics scripts
+│   ├── download_data.py               # Downloads the Kaggle dataset locally
+|   ├── build_splits.py                # Generates local data/splits.csv
+|   ├── generate_figures.py            # Generates figures 0-5
+│   ├── extract_metrics.py             # Computes image metrics -> data/image_metrics.csv
+│   ├── run_metadata_audit.py          # Runs source-confounding audits, Table 1
+│   ├── run_intrapulmonary_stats.py    # Runs intra-pulmonary stats, Table 2
+│   └── train_rf_baseline.py           # Trains & evaluates the Random Forest baseline
 ├── notebooks/                  # Exploratory Jupyter notebooks (reference archive)
 │   └── ...                     # Initial EDA & audit notes by axolotl3000 (refactored into src/ in update2)
 │
@@ -43,10 +47,10 @@ Raw image files are excluded from Git. Run `scripts/download_data.py` (see Quick
 │   └── Report_1.pdf            # Phase 1 statistical & metadata audit report
 |
 │   # Generated locally by the pipeline scripts (gitignored, not tracked on GitHub):
-├── data/                       # Local Kaggle dataset & extracted data/image_metrics.csv
+├── data/                       # Local Kaggle dataset, extracted data/image_metrics.csv, data/splits.csv
 ├── results/                    # Raw machine-readable statistical test CSVs & model logs
 └── reports/
-    ├── figures/                # Publication-ready report figures (fig1_*.png – fig5_*.png)
+    ├── figures/                # Publication-ready report figures (fig0_*.png – fig5_*.png)
     └── tables/                 # Formatted summary tables (table1_*.csv, table2_*.csv)
 ```
 
@@ -74,13 +78,20 @@ Execute the scripts in the following order to reproduce all extracted metrics, s
 # 1. Extract whole-image and 5×5 eroded intra-pulmonary metrics (21,165 images -> data/image_metrics.csv)
 uv run python scripts/extract_metrics.py
 
-# 2. Run metadata & source-confounding audits (outputs Table 1, Figures 1–4, and results/*.csv)
+# 2. Fetch near-duplicate review list and build deduplicated V3 splits (-> data/splits.csv)
+curl -fL "[https://githubusercontent.com](https://raw.githubusercontent.com/yanqijiao7/covid/refs/heads/main/reports/near_duplicate_audit/highres_review/highres_pair_review.csv)" -o data/highres_pair_review.csv
+uv run python scripts/build_splits.py
+ 
+# 3. Run metadata & source-confounding audits (outputs Table 1 and results/*.csv)
 uv run python scripts/run_metadata_audit.py
 
-# 3. Run intra-pulmonary statistical tests (outputs Table 2, Figure 5, and results/intrapulmonary_*.csv)
-uv run python scripts/stats_and_figure5.py
+# 4. Run intra-pulmonary statistical tests (outputs Table 2 and results/intrapulmonary_*.csv)
+uv run python scripts/run_intrapulmonary_stats.py
 
-# 4. Train and evaluate the leak-free Random Forest baseline (lung-masked features)
+# 5. Run generate_figures.py (outputs fig0_*.png-fig5_*.png)
+uv run python scripts/generate_figures.py
+
+# 6. Train and evaluate the leak-free Random Forest baseline (lung-masked features)
 uv run python scripts/train_rf_baseline.py
 ```
 
@@ -90,14 +101,13 @@ uv run python scripts/train_rf_baseline.py
 
 * **Source Confounding & Shortcut Analysis:** Quantifies intensity and contrast shifts across contributing hospital repositories (BIMCV, PadChest, RSNA, SIRM, Eurorad, Pneumonia-DB) to separate true pathology signals from acquisition artifacts.
 * **5×5 Morphological Lung-Mask Erosion:** Erodes lung segmentation masks before computing intra-pulmonary features (brightness, local contrast, Laplacian sharpness, left-vs-right lung asymmetry, apical-to-basal zonal ratios, Shannon entropy, and rotation-invariant GLCM homogeneity) to eliminate boundary bleed and external hospital text/markers.
-* **Strict Feature-Leakage Guards:** Classical ML baselines (`train_rf_baseline.py`) and intra-pulmonary hypothesis tests (`stats_and_figure5.py`) are locked exclusively to eroded lung-mask features, preventing whole-image brightness/contrast or raw lung area shortcuts from leaking into downstream models.
+* **Strict Feature-Leakage Guards:** Classical ML baselines (`train_rf_baseline.py`) and intra-pulmonary hypothesis tests (`run_intrapulmonary_stats.py`) are locked exclusively to eroded lung-mask features, preventing whole-image brightness/contrast or raw lung area shortcuts from leaking into downstream models.
 
 ---
 
 ## 5. Planned Next-Phase Updates (`update3` Remaining Tasks)
 
-* **Pipeline & Plotting Refactor:** Rename `stats_and_figure5.py` to `run_intrapulmonary_stats.py`, consolidate `fig1`–`fig5` into a unified figure-generation script, and audit legacy plotting scripts before archiving.
-* **Duplicate Quarantine & Split Alignment:** Filter out the 238 identified duplicates (59 exact-pixel + 179 near-duplicates, leaving 20,927 clean images) and lock a deterministic `data/splits.csv` aligned with `yanqijiao7/covid`.
-* **Statistical & Modeling Upgrades:** Wire the 6 newly extracted intra-pulmonary features (asymmetry, zonal ratios, entropy, GLCM homogeneity) into `src/stats.py` (with `ε²` and pairwise Mann-Whitney `r` effect sizes) and benchmark Random Forest, KNN, and Decision Tree across controlled masked vs. unmasked shortcut ablations.
+* **Statistical Test Upgrades (`src/stats.py` & `scripts/run_intrapulmonary_stats.py`):** Expand omnibus tests, post-hoc tests, and Table 2 to all 9 intra-pulmonary features (adding asymmetry, zonal ratios, Shannon entropy, and GLCM homogeneity), compute epsilon-squared (`ε²`) and pairwise Mann-Whitney rank-biserial (`r`) effect sizes, and export side-by-side raw (`n = 21,165`) vs. deduplicated (`n = 20,927`) results.
+* **Leak-Free Classical Modeling & Shortcut Ablations (`src/models.py`):** Benchmark Random Forest, KNN, and Decision Tree on the locked `data/splits.csv` (Macro F1, Balanced Accuracy, per-class Recall), run source-grouped cross-validation (`GroupKFold`) to measure cross-hospital generalization, and evaluate controlled ablations (9 intra-pulmonary vs. 3 baseline masked vs. unmasked whole-image vs. raw lung area).
 
 ---
