@@ -54,5 +54,5 @@ def main():
   #Figure 5
   plot_intrapulmonary_boxplots(df, save_path=fig_dir / "fig5_intrapulmonary_boxplots.png") # Figure 5
   
-  if __name__ == "__main__":
+if __name__ == "__main__":
     main()
