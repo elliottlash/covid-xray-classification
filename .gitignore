@@ -9,8 +9,12 @@ wheels/
 # Virtual environments
 .venv/
 
-# Jupyter Notebook checkpoints
+#.DS_Sore
+.DS_Store
+
+# Jupyter Notebook checkpoints and notebook files
 .ipynb_checkpoints/
+*.ipynb
 
 # Local dataset & generated pipeline outputs
 data/
