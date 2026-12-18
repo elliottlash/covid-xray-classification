@@ -25,6 +25,7 @@ Raw image files are excluded from Git. Run `scripts/download_data.py` (see Quick
 
 ```text
 ├── src/                               # Reusable core library modules
+|   ├── covidxray/plotting.py          # Functions for plotting data
 │   ├── paths.py                       # Centralized path helpers & class constants
 │   ├── metadata_audit.py              # Source mapping & metadata integrity checks
 │   ├── metrics.py                     # Whole-image & 5×5 eroded intra-pulmonary feature extraction
