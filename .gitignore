@@ -9,7 +9,7 @@ wheels/
 # Virtual environments
 .venv/
 
-#.DS_Sore
+# DS_Store
 .DS_Store
 
 # Jupyter Notebook checkpoints and notebook files
