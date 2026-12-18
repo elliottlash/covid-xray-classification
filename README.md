@@ -80,8 +80,12 @@ uv run python scripts/extract_metrics.py
 
 #2. Fetch near-duplicate review list and build deduplicated V3 splits (-> data/splits.csv)
 curl -fL "<SOURCE_URL>" -o data/highres_pair_review.csv
+```
+
 *Source: [yanqijiao/covid highres_pair_review.csv](https://raw.githubusercontent.com/yanqijiao7/covid/refs/heads/main/reports/near_duplicate_audit/highres_review/highres_pair_review.csv
 )*
+
+```bash
 uv run python scripts/build_splits.py
  
 # 3. Run metadata & source-confounding audits (outputs Table 1 and results/*.csv)
