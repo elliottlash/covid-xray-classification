@@ -82,7 +82,7 @@ uv run python scripts/extract_metrics.py
 curl -fL "<SOURCE_URL>" -o data/highres_pair_review.csv
 ```
 
-*Source: [yanqijiao/covid highres_pair_review.csv](https://raw.githubusercontent.com/yanqijiao7/covid/refs/heads/main/reports/near_duplicate_audit/highres_review/highres_pair_review.csv
+> *Source: [yanqijiao/covid highres_pair_review.csv](https://raw.githubusercontent.com/yanqijiao7/covid/refs/heads/main/reports/near_duplicate_audit/highres_review/highres_pair_review.csv
 )*
 
 ```bash
