@@ -78,11 +78,7 @@ Execute the scripts in the following order to reproduce all extracted metrics, s
 # 1. Extract whole-image and 5×5 eroded intra-pulmonary metrics (21,165 images -> data/image_metrics.csv)
 uv run python scripts/extract_metrics.py
 
-# 2. Download highres_pair_review.csv from yanqijiao/covid into data/ and build V3 splits
-#    Source: https://github.com
-uv run python scripts/build_splits.py
-
-# 2. Fetch near-duplicate review list and build deduplicated V3 splits (-> data/splits.csv)
+#2. Fetch near-duplicate review list and build deduplicated V3 splits (-> data/splits.csv)
 curl -fL "<SOURCE_URL>" -o data/highres_pair_review.csv
 *Source: [yanqijiao/covid highres_pair_review.csv](https://raw.githubusercontent.com/yanqijiao7/covid/refs/heads/main/reports/near_duplicate_audit/highres_review/highres_pair_review.csv
 )*
