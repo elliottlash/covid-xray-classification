@@ -12,19 +12,13 @@ from src.stats import (
 )
                     
 from src.paths import get_metrics_csv_path, get_tables_dir, get_results_dir, get_splits_csv_path
+from src.metrics import get_intrapulmonary_features
 
 LEGACY_TABLE2_RENAME = {
     "avg_contrast": "Local Contrast (Mean)",
     "avg_brightness": "Local Brightness (Mean)",
     "laplacian_variance": "Laplacian Variance (Mean)",
 }
-
-def select_intrapulmonary_features(df):
-    """Derive the 9 eroded intra-pulmonary feature columns dynamically."""
-    numeric_cols = get_feature_cols(df)
-    NON_ERODED_COLS = {"whole_brightness", "whole_contrast", "lung_area_px", "lung_area_ratio"}
-    eroded_features = [c for c in get_feature_cols(df) if c not in NON_ERODED_COLS]
-    return eroded_features
 
 def run_dataset_suite(df, metrics, suffix, tables_dir, results_dir):
     """Run descriptive summaries, Kruskal-Wallis, Dunn's, and pairwise Mann-Whitney for one dataset."""
@@ -68,7 +62,7 @@ def main():
         sys.exit(1)
 
     df_full = pd.read_csv(metrics_path)
-    features_9 = select_intrapulmonary_features(df_full)
+    features_9 = get_intrapulmonary_features(df_full)
     tables_dir = get_tables_dir()
     results_dir = get_results_dir()
 
