@@ -70,7 +70,6 @@ def plot_histogram_classes(data, column, class_col, title=None, xlabel=None, sav
     ax.set_title(title, fontweight='bold', fontsize=17)
     if grid:
         ax.grid(True, linestyle='--', alpha=0.7)
-    fig.savefig(save_path)
 
     if save_path:
         save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -101,7 +100,6 @@ def plot_boxplots_classes(data, column, class_col, title=None, xlabel=None, ylab
     ax.set_xlabel(xlabel, fontweight='bold', fontsize=14)
     ax.set_ylabel(ylabel, fontweight='bold', fontsize=14)
     ax.set_title(title, fontweight='bold', fontsize=17)
-    fig.savefig(save_path)
 
     if save_path:
         save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -226,4 +224,137 @@ def plot_class_sample_grid(dataset_root, sample_index=0, save_path=None):
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
         print(f"Image saved to {save_path}")
 
+    return fig, axes
+
+def plot_intrapulmonary_9feat_boxplots(data, metrics, class_col="class", save_path=None):
+    """Plot a 3x3 grid of boxplots across all 9 intra-pulmonary features by class."""
+    n_metrics = len(metrics)
+    ncols = 3
+    nrows = int(np.ceil(n_metrics / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(18, 4.8 * nrows), layout="constrained")
+    axes_flat = np.atleast_1d(axes).ravel()
+
+    for ax, metric in zip(axes_flat, metrics):
+        sns.boxplot(x=class_col, y=metric, data=data, showfliers=False, ax=ax)
+        label = metric.replace("_", " ").title()
+        ax.set_xlabel("")
+        ax.set_ylabel(label, fontweight="bold", fontsize=11)
+        ax.set_title(label, fontweight="bold", fontsize=13)
+        ax.tick_params(axis="x", rotation=15)
+
+    for ax in axes_flat[n_metrics:]:
+        ax.set_visible(False)
+
+    fig.suptitle(
+        "Intra-Pulmonary Feature Distributions Across Diagnostic Classes (5x5 Eroded Mask)",
+        fontweight="bold",
+        fontsize=16,
+    )
+
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
+    return fig, axes
+
+def plot_intrapulmonary_spearman_heatmap(data, metrics, save_path=None):
+    """Plot a 9x9 Spearman rank correlation heatmap across intra-pulmonary features."""
+    corr = data[metrics].corr(method="spearman")
+    labels = [m.replace("_", " ").title() for m in metrics]
+
+    fig, ax = plt.subplots(figsize=(11, 9), layout="constrained")
+    sns.heatmap(
+        corr,
+        annot=True,
+        fmt=".2f",
+        cmap="RdBu_r",
+        vmin=-1.0,
+        vmax=1.0,
+        center=0.0,
+        square=True,
+        xticklabels=labels,
+        yticklabels=labels,
+        cbar_kws={"label": "Spearman Rank Correlation (ρ)"},
+        ax=ax,
+    )
+    ax.set_title(
+        "Spearman Rank Correlation Across Intra-Pulmonary Features",
+        fontweight="bold",
+        fontsize=15,
+    )
+    ax.tick_params(axis="x", rotation=35)
+    ax.tick_params(axis="y", rotation=0)
+
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
+    return fig, ax
+
+def plot_intrapulmonary_scatter_kde(data, class_col="class", sample_per_class=400, seed=42, save_path=None):
+    """Plot a 2-panel scatter + KDE contour plot for key anatomical and texture feature pairs."""
+    if sample_per_class is not None:
+        plot_df = (
+            data.groupby(class_col, group_keys=False)
+            .apply(lambda g: g.sample(n=min(len(g), sample_per_class), random_state=seed))
+        )
+    else:
+        plot_df = data
+
+    pairs = [
+        (
+            "upper_to_lower_brightness_ratio",
+            "lung_area_asymmetry",
+            "Zonal Brightness Ratio vs. Lung Area Asymmetry",
+            "Upper-to-Lower Brightness Ratio",
+            "Lung Area Asymmetry",
+        ),
+        (
+            "shannon_entropy",
+            "glcm_homogeneity",
+            "Shannon Entropy vs. GLCM Homogeneity",
+            "Shannon Entropy (bits)",
+            "GLCM Homogeneity",
+        ),
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6.5), layout="constrained")
+    for idx, (ax, (x_col, y_col, title, xlabel, ylabel)) in enumerate(zip(axes, pairs)):
+        sns.kdeplot(
+            data=plot_df,
+            x=x_col,
+            y=y_col,
+            hue=class_col,
+            levels=4,
+            alpha=0.35,
+            legend=False,
+            ax=ax,
+        )
+        sns.scatterplot(
+            data=plot_df,
+            x=x_col,
+            y=y_col,
+            hue=class_col,
+            alpha=0.45,
+            s=18,
+            edgecolor=None,
+            legend=(idx == 1),
+            ax=ax,
+        )
+        ax.set_title(title, fontweight="bold", fontsize=13)
+        ax.set_xlabel(xlabel, fontweight="bold", fontsize=11)
+        ax.set_ylabel(ylabel, fontweight="bold", fontsize=11)
+        ax.grid(True, linestyle="--", alpha=0.4)
+
+    axes[1].legend(title="Class", loc="best")
+    fig.suptitle(
+        "Joint Distributions of Key Intra-Pulmonary Biomarkers by Class",
+        fontweight="bold",
+        fontsize=15,
+    )
+
+    if save_path:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Image saved to {save_path}")
     return fig, axes
