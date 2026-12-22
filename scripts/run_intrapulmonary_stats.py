@@ -25,7 +25,8 @@ def select_intrapulmonary_features(df):
     return [
         col for col in numeric_cols
         if not col.startswith("whole_") and not col.startswith("lung_area_")
-    
+    ]
+
 def run_dataset_suite(df, metrics, suffix, tables_dir, results_dir):
     """Run descriptive summaries, Kruskal-Wallis, Dunn's, and pairwise Mann-Whitney for one dataset."""
     means_df = compute_class_means(df, metrics=metrics)
