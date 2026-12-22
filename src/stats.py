@@ -49,7 +49,7 @@ def run_kruskal_wallis(df, metrics=None, exclude=None):
         groups = [group[col].values for _, group in valid.groupby("class")]
         h_stat, p_val = stats.kruskal(*groups)
         n_total = len(valid)
-        eps_sq = float(h_stat / (n-total - 1)) if n_total > 1 else np.nan
+        eps_sq = float(h_stat / (n_total - 1)) if n_total > 1 else np.nan
         rows.append(
             {
                 "metric": col,
