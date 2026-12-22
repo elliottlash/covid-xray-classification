@@ -29,27 +29,36 @@ def select_intrapulmonary_features(df):
 
 def run_dataset_suite(df, metrics, suffix, tables_dir, results_dir):
     """Run descriptive summaries, Kruskal-Wallis, Dunn's, and pairwise Mann-Whitney for one dataset."""
+    label = "Deduplicated" if suffix == "_dedup" else "Full"
+    print(f"\n=== 9-Feature Intra-Pulmonary Suite: {label} (n = {len(df)}) ===")
+
     means_df = compute_class_means(df, metrics=metrics)
     means_path = tables_dir / f"table3a_intrapulmonary_means_9feat{suffix}.csv"
     means_df.round(4).to_csv(means_path)
+    print(f"Saved Table 3a (means) to {means_path}")
 
     medians_df = compute_class_medians_iqr(df, metrics=metrics)
     medians_path = tables_dir / f"table3b_intrapulmonary_medians_9feat{suffix}.csv"
     medians_df.round(4).to_csv(medians_path)
+    print(f"Saved Table 3b (medians + IQR) to {medians_path}")
 
     kw_df = run_kruskal_wallis(df, metrics=metrics)
     kw_path = results_dir / f"intrapulmonary_kw_9feat{suffix}.csv"
     kw_df.to_csv(kw_path, index=False)
+    print("\n--- Kruskal-Wallis Omnibus Results (9 Features) ---")
+    print(kw_df.round({"H_statistic": 2, "epsilon_squared": 4}).to_string(index=False))
+    print(f"Saved Kruskal-Wallis results to {kw_path}")
 
     dunn_map = run_posthoc_dunn(df, metrics=metrics)
     for col, p_mat in dunn_map.items():
         p_mat.to_csv(results_dir / f"intrapulmonary_dunn_{col}{suffix}.csv")
+    print(f"Saved {len(dunn_map)} post-hoc Dunn matrices to {results_dir}/intrapulmonary_dunn_*{suffix}.csv")
 
     mw_df = run_pairwise_mann_whitney(df, metrics=metrics)
     mw_path = results_dir / f"intrapulmonary_pairwise_mw_9feat{suffix}.csv"
     mw_df.to_csv(mw_path, index=False)
-    print(f"Saved 9-feature tables and stats for suffix='{suffix}' (n={len(df)})")
-
+    sig_count = int(mw_df["significant_alpha_0.05"].sum())
+    print(f"Saved pairwise Mann-Whitney ({sig_count}/{len(mw_df)} significant pairs) to {mw_path}")
 
 def main():
     metrics_path = get_metrics_csv_path()
