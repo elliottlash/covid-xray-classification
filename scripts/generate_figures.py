@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
 
-from src.paths import get_dataset_root, get_figures_dir, get_metrics_csv_path, get_splits_csv_path,
+from src.paths import get_dataset_root, get_figures_dir, get_metrics_csv_path, get_splits_csv_path
 from src.metadata_audit import load_all_metadata, sample_per_class
 from src.plotting import (plot_class_sample_grid, plot_source_distribution, plot_boxplots_classes, 
     plot_intrapulmonary_boxplots, plot_intrapulmonary_9feat_boxplots, plot_intrapulmonary_scatter_kde,
