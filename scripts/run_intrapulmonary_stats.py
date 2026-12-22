@@ -37,7 +37,7 @@ def run_dataset_suite(df, metrics, suffix, tables_dir, results_dir):
     means_df = compute_class_means(df, metrics=metrics)
     means_path = tables_dir / f"table{table_num}a_intrapulmonary_means_9feat{suffix}.csv"
     means_df.round(4).to_csv(means_path)
-    print(f"Saved Table 3{table_num}a (means) to {means_path}")
+    print(f"Saved Table {table_num}a (means) to {means_path}")
 
     medians_df = compute_class_medians_iqr(df, metrics=metrics)
     medians_path = tables_dir / f"table{table_num}b_intrapulmonary_medians_9feat{suffix}.csv"
