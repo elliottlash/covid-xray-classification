@@ -29,18 +29,20 @@ def select_intrapulmonary_features(df):
 
 def run_dataset_suite(df, metrics, suffix, tables_dir, results_dir):
     """Run descriptive summaries, Kruskal-Wallis, Dunn's, and pairwise Mann-Whitney for one dataset."""
-    label = "Deduplicated" if suffix == "_dedup" else "Full"
+    is_dedup = suffix == "_dedup"
+    label = "Deduplicated" if is_dedup else "Full"
+    table_num = 4 if is_dedup else 3
     print(f"\n=== 9-Feature Intra-Pulmonary Suite: {label} (n = {len(df)}) ===")
 
     means_df = compute_class_means(df, metrics=metrics)
-    means_path = tables_dir / f"table3a_intrapulmonary_means_9feat{suffix}.csv"
+    means_path = tables_dir / f"table{table_num}a_intrapulmonary_means_9feat{suffix}.csv"
     means_df.round(4).to_csv(means_path)
-    print(f"Saved Table 3a (means) to {means_path}")
+    print(f"Saved Table 3{table_num}a (means) to {means_path}")
 
     medians_df = compute_class_medians_iqr(df, metrics=metrics)
-    medians_path = tables_dir / f"table3b_intrapulmonary_medians_9feat{suffix}.csv"
+    medians_path = tables_dir / f"table{table_num}b_intrapulmonary_medians_9feat{suffix}.csv"
     medians_df.round(4).to_csv(medians_path)
-    print(f"Saved Table 3b (medians + IQR) to {medians_path}")
+    print(f"Saved Table {table_num}b (medians + IQR) to {medians_path}")
 
     kw_df = run_kruskal_wallis(df, metrics=metrics)
     kw_path = results_dir / f"intrapulmonary_kw_9feat{suffix}.csv"
