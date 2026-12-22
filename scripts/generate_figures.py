@@ -4,7 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]l
 
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
@@ -55,13 +55,12 @@ def main():
   )
 
   #Figure 5
-  plot_intrapulmonary_boxplots(df, save_path=fig_dir / "fig5_intrapulmonary_boxplots.png") # Figure 5
+  plot_intrapulmonary_boxplots(df, save_path=fig_dir / "fig5_intrapulmonary_boxplots.png")
 
   #Figures 6* through 8*
-  features_9 = [
-        c for c in get_feature_cols(df)
-        if not c.startswith("whole_") and not c.startswith("lung_area_")
-  ]
+  NON_ERODED_COLS = {"whole_brightness", "whole_contrast", "lung_area_px", "lung_area_ratio"}
+  features_9 = [c for c i get_feature_cols(df) if c not in NON_ERODED_COLS]  
+
   splits_path = get_splits_csv_path()
   if splits_path.exists():
       splits_df = pd.read_csv(splits_path)
