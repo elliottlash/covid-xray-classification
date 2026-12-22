@@ -295,14 +295,12 @@ def plot_intrapulmonary_spearman_heatmap(data, metrics, save_path=None):
 
 def plot_intrapulmonary_scatter_kde(data, class_col="class", n_per_class=400, seed=42, save_path=None):
     """Plot a 2-panel scatter + KDE contour plot for key anatomical and texture feature pairs."""
-    if sample_per_class is not None:
-        plot_df = (
-            data.groupby(class_col, group_keys=False)
-            .apply(lambda g: g.sample(n=min(len(g), sample_per_class), random_state=seed))
-        )
-    else:
-        plot_df = data
-
+    plot_df = (
+        sample_per_class(data, n_per_class=n_per_class, seed=seed)
+        if n_per_class is not None
+        else data
+    )
+    
     pairs = [
         (
             "upper_to_lower_brightness_ratio",
