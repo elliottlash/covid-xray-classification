@@ -22,10 +22,9 @@ LEGACY_TABLE2_RENAME = {
 def select_intrapulmonary_features(df):
     """Derive the 9 eroded intra-pulmonary feature columns dynamically."""
     numeric_cols = get_feature_cols(df)
-    return [
-        col for col in numeric_cols
-        if not col.startswith("whole_") and not col.startswith("lung_area_")
-    ]
+    NON_ERODED_COLS = {"whole_brightness", "whole_contrast", "lung_area_px", "lung_area_ratio"}
+    eroded_features = [c for c in get_feature_cols(df) if c not in NON_ERODED_COLS]
+    return eroded_features
 
 def run_dataset_suite(df, metrics, suffix, tables_dir, results_dir):
     """Run descriptive summaries, Kruskal-Wallis, Dunn's, and pairwise Mann-Whitney for one dataset."""
