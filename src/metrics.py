@@ -1,9 +1,10 @@
 from pathlib import Path
 from skimage.feature import graycomatrix, graycoprops
-
 import cv2
 import numpy as np
 import pandas as pd
+
+from src.stats import get_feature_cols
 
 def average_local_metrics(gray_image, lung_mask, kernel_size=5, eps=10.0):
     kernel = np.ones((kernel_size, kernel_size), np.uint8)
@@ -161,3 +162,22 @@ def extract_all_metrics(class_names, filepaths, maskpaths):
            ]
 
     return pd.DataFrame(all_rows)[cols]
+
+def get_intrapulmonary_features(df):
+    """Derive the 9 eroded intra-pulmonary feature columns dynamically."""
+    non_eroded = {"whole_brightness", "whole_contrast", "lung_area_px", "lung_area_ratio"}
+    return [c for c in get_feature_cols(df) if c not in non_eroded]
+
+def get_feature_subsets(df):
+    """Return ordered ablation feature subsets present in df."""
+    subsets = {
+        "9_eroded_intrapulmonary": get_intrapulmonary_features(df),
+        "3_masked_baseline": ["avg_contrast", "avg_brightness", "laplacian_variance"],
+        "2_unmasked_whole_image": ["whole_brightness", "whole_contrast"],
+        "2_raw_lung_area": ["lung_area_px", "lung_area_ratio"],
+    }
+    return {
+        label: [c for c in cols if c in df.columns]
+        for label, cols in subsets.items()
+        if any(c in df.columns for c in cols)
+    }
