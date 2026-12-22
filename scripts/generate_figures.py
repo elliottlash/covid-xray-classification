@@ -15,7 +15,7 @@ from src.plotting import (plot_class_sample_grid, plot_source_distribution, plot
     plot_intrapulmonary_boxplots, plot_intrapulmonary_9feat_boxplots, plot_intrapulmonary_scatter_kde,
     plot_intrapulmonary_spearman_heatmap,
 )
-from src.stats import get_feature_cols
+from src.metrics import get_intrapulmonary_featuresfrom src.stats import get_feature_cols
 
 def main():
   meta = load_all_metadata()
@@ -58,9 +58,8 @@ def main():
   plot_intrapulmonary_boxplots(df, save_path=fig_dir / "fig5_intrapulmonary_boxplots.png")
 
   #Figures 6* through 8*
-  NON_ERODED_COLS = {"whole_brightness", "whole_contrast", "lung_area_px", "lung_area_ratio"}
-  features_9 = [c for c in get_feature_cols(df) if c not in NON_ERODED_COLS]
-
+  features_9 = get_intrapulmonary_features(df)
+    
   splits_path = get_splits_csv_path()
   if splits_path.exists():
       splits_df = pd.read_csv(splits_path)
