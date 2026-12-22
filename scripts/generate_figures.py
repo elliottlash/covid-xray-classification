@@ -18,7 +18,6 @@ from src.plotting import (plot_class_sample_grid, plot_source_distribution, plot
 from src.stats import get_feature_cols
 
 def main():
-  
   meta = load_all_metadata()
   df = pd.read_csv(get_metrics_csv_path())
   sub = sample_per_class(df, n_per_class=500, seed=42)
@@ -59,39 +58,37 @@ def main():
   plot_intrapulmonary_boxplots(df, save_path=fig_dir / "fig5_intrapulmonary_boxplots.png") # Figure 5
 
   #Figures 6* through 8*
-    features_9 = [
+  features_9 = [
         c for c in get_feature_cols(df)
         if not c.startswith("whole_") and not c.startswith("lung_area_")
-    ]
+  ]
+  splits_path = get_splits_csv_path()
+  if splits_path.exists():
+      splits_df = pd.read_csv(splits_path)
+      join_col = "filename" if "filename" in df.columns else df.columns[0]
+      df_clean = df[df[join_col].isin(splits_df[join_col])].copy()
+  else:
+      df_clean = df
+  
+  #Figure 6*
+  plot_intrapulmonary_9feat_boxplots(
+      df_clean,
+      metrics=features_9,
+      save_path=fig_dir / "fig6*_intrapulmonary_9feat_boxplots.png",
+  )
 
-    splits_path = get_splits_csv_path()
-    if splits_path.exists():
-        splits_df = pd.read_csv(splits_path)
-        join_col = "filename" if "filename" in df.columns else df.columns[0]
-        df_clean = df[df[join_col].isin(splits_df[join_col])].copy()
-    else:
-        df_clean = df
-
-    #Figure 6*
-    plot_intrapulmonary_9feat_boxplots(
-        df_clean,
-        metrics=features_9,
-        save_path=fig_dir / "fig6*_intrapulmonary_9feat_boxplots.png",
-    )
-
-    #Figure 7*
-    plot_intrapulmonary_spearman_heatmap(
-        df_clean,
-        metrics=features_9,
-        save_path=fig_dir / "fig7*_intrapulmonary_spearman_heatmap.png",
-    )
-
-    #Figure 8*
-    plot_intrapulmonary_scatter_kde(
-        df_clean,
-        save_path=fig_dir / "fig8*_intrapulmonary_scatter_kde.png",
-    )
-
+  #Figure 7*
+  plot_intrapulmonary_spearman_heatmap(
+      df_clean,
+      metrics=features_9,
+      save_path=fig_dir / "fig7*_intrapulmonary_spearman_heatmap.png",
+  )
+    
+  #Figure 8*
+  plot_intrapulmonary_scatter_kde(
+      df_clean,
+      save_path=fig_dir / "fig8*_intrapulmonary_scatter_kde.png",
+  )
 
 if __name__ == "__main__":
     main()
