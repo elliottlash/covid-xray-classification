@@ -4,14 +4,14 @@ import matplotlib
 matplotlib.use("Agg")
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]l
+ROOT = Path(__file__).resolve().parents[1]
 
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
 
 from src.paths import get_dataset_root, get_figures_dir, get_metrics_csv_path, get_splits_csv_path
 from src.metadata_audit import load_all_metadata, sample_per_class
-from src.plotting import (plot_class_sample_grid, plot_source_distribution, plot_boxplots_classes, 
+from src.plotting import (plot_class_sample_grid, plot_source_distribution, plot_boxplots_classes,
     plot_intrapulmonary_boxplots, plot_intrapulmonary_9feat_boxplots, plot_intrapulmonary_scatter_kde,
     plot_intrapulmonary_spearman_heatmap,
 )
@@ -31,7 +31,7 @@ def main():
   plot_source_distribution(meta, save_path=fig_dir / "fig1_source_distribution.png")
 
   #Figure 2
-  plot_boxplots_classes(                                  
+  plot_boxplots_classes(
         sub, column="whole_brightness", class_col="class",
         title="Whole-Image Mean Intensity per Class (n=500/class)",
         xlabel="Class", ylabel="Mean Intensity (0-255)",
@@ -59,7 +59,7 @@ def main():
 
   #Figures 6* through 8*
   NON_ERODED_COLS = {"whole_brightness", "whole_contrast", "lung_area_px", "lung_area_ratio"}
-  features_9 = [c for c i get_feature_cols(df) if c not in NON_ERODED_COLS]  
+  features_9 = [c for c in get_feature_cols(df) if c not in NON_ERODED_COLS]
 
   splits_path = get_splits_csv_path()
   if splits_path.exists():
@@ -68,7 +68,7 @@ def main():
       df_clean = df[df[join_col].isin(splits_df[join_col])].copy()
   else:
       df_clean = df
-  
+
   #Figure 6*
   plot_intrapulmonary_9feat_boxplots(
       df_clean,
@@ -82,7 +82,7 @@ def main():
       metrics=features_9,
       save_path=fig_dir / "fig7*_intrapulmonary_spearman_heatmap.png",
   )
-    
+
   #Figure 8*
   plot_intrapulmonary_scatter_kde(
       df_clean,
