@@ -4,6 +4,8 @@ import numpy as np
 import seaborn as sns
 import cv2
 
+from src.metadata_audit import sample_per_class
+
 def plot_image(img, save_path=None, title=None):
     """
     Plots an image using matplotlib.
@@ -291,7 +293,7 @@ def plot_intrapulmonary_spearman_heatmap(data, metrics, save_path=None):
         print(f"Image saved to {save_path}")
     return fig, ax
 
-def plot_intrapulmonary_scatter_kde(data, class_col="class", sample_per_class=400, seed=42, save_path=None):
+def plot_intrapulmonary_scatter_kde(data, class_col="class", n_per_class=400, seed=42, save_path=None):
     """Plot a 2-panel scatter + KDE contour plot for key anatomical and texture feature pairs."""
     if sample_per_class is not None:
         plot_df = (
